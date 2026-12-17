@@ -35,6 +35,24 @@ jobs:
           test -f KeLuuDay_Android_Project/settings.gradle.kts
           test -f KeLuuDay_Android_Project/app/build.gradle.kts
 
+      - name: Align Java and Kotlin JVM targets
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("KeLuuDay_Android_Project/app/build.gradle.kts")
+          s = p.read_text()
+          marker = "android {"
+          if marker not in s:
+              raise SystemExit("Không tìm thấy khối android trong app/build.gradle.kts")
+          patch = """android {
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }"""
+          s = s.replace(marker, patch, 1)
+          p.write_text(s)
+          PY
+
       - name: Build debug APK
         run: gradle --no-daemon -p KeLuuDay_Android_Project assembleDebug
 
